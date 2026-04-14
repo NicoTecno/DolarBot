@@ -4,6 +4,18 @@ from dotenv import load_dotenv
 from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes
 from scraper import obtener_cotizaciones
+from flask import Flask
+import threading
+
+# Configuración del servidor Dummy para hosting gratuito
+app_web = Flask(__name__)
+@app_web.route('/')
+def home():
+    return "Bot is running!"
+
+def run_web():
+    port = int(os.environ.get("PORT", 8080))
+    app_web.run(host="0.0.0.0", port=port)
 
 # Cargar variables de entorno
 load_dotenv()
@@ -111,6 +123,11 @@ def main():
         print("Falta el TELEGRAM_TOKEN en .env")
         return
         
+    # Iniciar servidor web falso en segundo plano para que Render no tire error
+    t = threading.Thread(target=run_web)
+    t.daemon = True
+    t.start()
+    
     app = Application.builder().token(TOKEN).build()
     
     # Comandos
